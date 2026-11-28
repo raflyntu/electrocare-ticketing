@@ -16,7 +16,9 @@
 
 <div class="bento-card">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        @include('partials.export-buttons', ['routePrefix' => 'export.tickets'])
+        <div class="mt-3"></div>
+        <table class="table table-hover align-middle mb-0 datatable">
             <thead class="table-light small text-uppercase text-muted">
                 <tr>
                     <th class="ps-4">Kode & Waktu</th>

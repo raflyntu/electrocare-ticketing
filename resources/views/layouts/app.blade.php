@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -157,6 +158,11 @@
                     @endif
 
                     <div class="vr bg-secondary mx-2 opacity-50"></div>
+                    @if(auth()->user()->role === 'customer')
+                        <a class="nav-pill-link {{ request()->routeIs('customer.profile*') ? 'active' : '' }}" href="{{ route('customer.profile') }}">
+                            <i class="bi bi-person-gear"></i> Profil Saya
+                        </a>
+                    @endif
                     <span class="text-white-50 small me-2">
                         <i class="bi bi-person-circle text-info me-1"></i>{{ auth()->user()->name }}
                         <span class="badge bg-secondary ms-1 text-uppercase" style="font-size: 0.65rem;">{{ auth()->user()->role }}</span>
@@ -182,6 +188,67 @@
         @yield('content')
     </div>
 
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <style>
+        .dataTables_wrapper .dataTables_filter input,
+        .dataTables_wrapper .dataTables_length select {
+            border-radius: 10px;
+            border: 1.5px solid #CBD5E1;
+            background-color: #F8FAFC;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.85rem;
+        }
+        .dataTables_wrapper .dataTables_filter input:focus,
+        .dataTables_wrapper .dataTables_length select:focus {
+            background-color: #FFF;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+            outline: none;
+        }
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter {
+            font-size: 0.85rem;
+            color: #64748B;
+            padding: 0.75rem 1.25rem;
+        }
+        .dataTables_wrapper .dataTables_paginate {
+            padding: 0.5rem 1.25rem;
+        }
+        .dataTables_wrapper .page-item.active .page-link {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .dataTables_wrapper .page-link {
+            border-radius: 8px;
+            margin: 0 2px;
+            color: #475569;
+            font-size: 0.85rem;
+        }
+    </style>
+    <script>
+        $(document).ready(function () {
+            $('.datatable').each(function () {
+                if (!$.fn.DataTable.isDataTable(this)) {
+                    $(this).DataTable({
+                        pageLength: 10,
+                        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, 'Semua']],
+                        order: [],
+                        language: {
+                            search: 'Cari:',
+                            lengthMenu: 'Tampilkan _MENU_ data',
+                            info: 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
+                            infoEmpty: 'Tidak ada data',
+                            zeroRecords: 'Data tidak ditemukan',
+                            paginate: { previous: '‹', next: '›' }
+                        }
+                    });
+                }
+            });
+        });
+    </script>
 </body>
 </html>

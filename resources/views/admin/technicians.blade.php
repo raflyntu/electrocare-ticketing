@@ -59,7 +59,9 @@
                 <h6 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>Daftar Teknisi Aktif</h6>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                @include('partials.export-buttons', ['routePrefix' => 'export.technicians'])
+                <div class="mt-3"></div>
+                <table class="table table-hover align-middle mb-0 datatable">
                     <thead class="table-light small text-uppercase text-muted">
                         <tr>
                             <th class="ps-4">Nama & Spesialisasi</th>
