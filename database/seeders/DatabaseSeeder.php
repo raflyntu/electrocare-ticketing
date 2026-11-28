@@ -185,5 +185,120 @@ class DatabaseSeeder extends Seeder
             'total_cost' => $srvNet->base_price * 1.50,
             'created_at' => Carbon::now(),
         ]);
+
+        // Tambahan 4 Teknisi
+        $extraTechs = [
+            ['name' => 'Dimas Saputra (Spesialis Motherboard)', 'email' => 'dimas@service.com', 'phone' => '081244556677'],
+            ['name' => 'Fajar Nugroho (Spesialis Apple & Tablet)', 'email' => 'fajar@service.com', 'phone' => '081355667788'],
+            ['name' => 'Hendra Wijaya (Spesialis PC & GPU)', 'email' => 'hendra@service.com', 'phone' => '085266778899'],
+            ['name' => 'Rizki Kurniawan (Spesialis Data Recovery)', 'email' => 'rizki.tech@service.com', 'phone' => '087877889900'],
+        ];
+        $technicians = [$tech1, $tech2];
+        foreach ($extraTechs as $t) {
+            $technicians[] = User::create([
+                'name' => $t['name'],
+                'email' => $t['email'],
+                'phone' => $t['phone'],
+                'role' => 'technician',
+                'password' => Hash::make('password'),
+            ]);
+        }
+
+        // Tambahan 10 Customer
+        $extraCustomers = [
+            ['name' => 'Aulia Rahman', 'email' => 'aulia.rahman@gmail.com', 'phone' => '081211223344'],
+            ['name' => 'Dewi Lestari', 'email' => 'dewi.lestari@gmail.com', 'phone' => '081322334455'],
+            ['name' => 'Bagus Santika', 'email' => 'bagus.santika@gmail.com', 'phone' => '085633445566'],
+            ['name' => 'Nadia Putri', 'email' => 'nadia.putri@gmail.com', 'phone' => '087744556677'],
+            ['name' => 'Reza Mahendra', 'email' => 'reza.mahendra@gmail.com', 'phone' => '081955667788'],
+            ['name' => 'Tania Maharani', 'email' => 'tania.maharani@gmail.com', 'phone' => '082166778899'],
+            ['name' => 'Ilham Pratama', 'email' => 'ilham.pratama@gmail.com', 'phone' => '085777889900'],
+            ['name' => 'Putri Anggraini', 'email' => 'putri.anggraini@gmail.com', 'phone' => '081388990011'],
+            ['name' => 'Yoga Permana', 'email' => 'yoga.permana@gmail.com', 'phone' => '089699001122'],
+            ['name' => 'Clarissa Wijaya', 'email' => 'clarissa.wijaya@gmail.com', 'phone' => '081200112233'],
+        ];
+        $customers = [$cust1, $cust2];
+        foreach ($extraCustomers as $c) {
+            $customers[] = User::create([
+                'name' => $c['name'],
+                'email' => $c['email'],
+                'phone' => $c['phone'],
+                'role' => 'customer',
+                'password' => Hash::make('password'),
+            ]);
+        }
+
+        // Tambahan 35 Tiket Realistis selama 30 hari terakhir
+        $allServices = Service::all();
+        $statuses = [
+            'Submitted',
+            'In Diagnosis',
+            'Waiting for Client Approval',
+            'In Repair',
+            'Cancelled',
+            'Ready for Pickup',
+            'Completed',
+        ];
+        $priorities = [
+            'Low' => 1.00,
+            'Medium' => 1.50,
+            'High' => 1.70,
+            'Urgent' => 2.00,
+        ];
+        $priorityKeys = array_keys($priorities);
+        $brandsByType = [
+            'Laptop' => ['ASUS Vivobook 14', 'Lenovo IdeaPad Slim 3', 'MacBook Air M2', 'Acer Predator Helios', 'HP Pavilion 15'],
+            'Smartphone' => ['Samsung Galaxy S23', 'iPhone 14 Pro', 'Xiaomi 13T', 'OPPO Reno 11', 'vivo V29'],
+            'PC Desktop' => ['Custom Gaming RTX 4060', 'Dell OptiPlex 7090', 'HP ProDesk 400', 'ASUS ROG Strix Desktop'],
+            'Tablet' => ['iPad Air 5', 'Samsung Galaxy Tab S9', 'Xiaomi Pad 6', 'iPad Pro 11 M2'],
+        ];
+        $sampleParts = [
+            ['name' => 'Thermal Paste Noctua NT-H1', 'qty' => 1, 'price' => 95000, 'subtotal' => 95000],
+            ['name' => 'Kabel Flex Display Original', 'qty' => 1, 'price' => 125000, 'subtotal' => 125000],
+            ['name' => 'Baut Casing & Seal Perekat', 'qty' => 1, 'price' => 50000, 'subtotal' => 50000],
+        ];
+
+        for ($i = 1; $i <= 35; $i++) {
+            $srv = $allServices->random();
+            $cust = $customers[array_rand($customers)];
+            $status = $statuses[($i - 1) % count($statuses)];
+            $priority = $priorityKeys[array_rand($priorityKeys)];
+            $multiplier = $priorities[$priority];
+            $basePrice = (float) $srv->base_price;
+            $serviceFee = $basePrice * $multiplier;
+            $createdAt = Carbon::now()->subDays(rand(0, 29))->subHours(rand(1, 20));
+            $tech = $status === 'Submitted' ? null : $technicians[array_rand($technicians)];
+            $hasParts = in_array($status, ['Waiting for Client Approval', 'In Repair', 'Ready for Pickup', 'Completed']);
+            $part = $sampleParts[array_rand($sampleParts)];
+            $partsList = $hasParts ? [$part] : [];
+            $partsCost = $hasParts ? $part['subtotal'] : 0;
+
+            Ticket::create([
+                'ticket_code' => 'SRV-202611-' . (1003 + $i),
+                'customer_id' => $cust->id,
+                'technician_id' => $tech?->id,
+                'service_id' => $srv->id,
+                'device_type' => $srv->device_type,
+                'brand_model' => $brandsByType[$srv->device_type][array_rand($brandsByType[$srv->device_type])],
+                'serial_number' => 'SN-' . strtoupper(substr(md5((string) $i), 0, 8)),
+                'damage_category' => $srv->damage_category,
+                'problem_description' => 'Keluhan pada ' . strtolower($srv->damage_category) . ': perangkat perlu pengecekan dan ' . strtolower($srv->service_name) . '.',
+                'priority' => $priority,
+                'status' => $status,
+                'base_service_price' => $basePrice,
+                'priority_multiplier' => $multiplier,
+                'service_fee' => $serviceFee,
+                'internal_notes' => $tech ? 'Sudah ditangani oleh ' . $tech->name . '.' : null,
+                'customer_notes' => $hasParts ? 'Estimasi perbaikan dan penggantian komponen telah dicatat.' : null,
+                'parts_list' => $partsList,
+                'parts_detail' => $hasParts ? ($part['name'] . ' (' . $part['qty'] . 'x)') : null,
+                'parts_cost' => $partsCost,
+                'total_cost' => $serviceFee + $partsCost,
+                'warranty_period' => $status === 'Completed' ? '1 Bulan (30 Hari)' : null,
+                'warranty_terms' => $status === 'Completed' ? 'Garansi servis resmi ElectroCare untuk kerusakan yang sama.' : null,
+                'created_at' => $createdAt,
+                'completed_at' => $status === 'Completed' ? (clone $createdAt)->addDays(rand(1, 3)) : null,
+            ]);
+        }
     }
 }
