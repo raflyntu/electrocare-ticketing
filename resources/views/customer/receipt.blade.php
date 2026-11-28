@@ -166,6 +166,7 @@
             </div>
 
             <!-- Tombol Navigasi & Print -->
+            @if(empty($isPdf))
             <div class="d-flex justify-content-between align-items-center pt-3 border-top d-print-none">
                 <div class="d-flex gap-2">
                     @if(auth()->user()->role === 'customer')
@@ -181,10 +182,16 @@
                         </a>
                     @endif
                 </div>
-                <button onclick="window.print()" class="btn btn-dark px-4 rounded-3 fw-bold">
-                    <i class="bi bi-printer-fill me-2"></i> Cetak Invoice & Garansi (PDF)
-                </button>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('ticket.receipt.pdf', $ticket->ticket_code) }}" class="btn btn-primary px-4 rounded-3 fw-bold">
+                        <i class="bi bi-file-earmark-pdf-fill me-2"></i> Download PDF
+                    </a>
+                    <button onclick="window.print()" class="btn btn-dark px-4 rounded-3 fw-bold">
+                        <i class="bi bi-printer-fill me-2"></i> Cetak Invoice
+                    </button>
+                </div>
             </div>
+            @endif
         </div>
     </div>
 </body>
