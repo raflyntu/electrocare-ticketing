@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\TicketController;
 
 Route::get('/', fn() => redirect()->route('login'));
@@ -22,6 +23,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/customer/track/{ticket_code?}', [TicketController::class, 'customerTrack'])->name('customer.track');
     Route::post('/customer/ticket/{id}/decision', [TicketController::class, 'customerDecision'])->name('customer.decision');
     Route::get('/ticket/{ticket_code}/receipt', [TicketController::class, 'printReceipt'])->name('ticket.receipt');
+    Route::get('/ticket/{ticket_code}/receipt/pdf', [ExportController::class, 'downloadReceiptPdf'])->name('ticket.receipt.pdf');
+
+    // Customer Profile
+    Route::get('/customer/profile', [AuthController::class, 'showCustomerProfile'])->name('customer.profile');
+    Route::put('/customer/profile', [AuthController::class, 'updateCustomerProfile'])->name('customer.profile.update');
+
+    // Export Data (xlsx, xls, csv, pdf)
+    Route::get('/export/tickets/{format}', [ExportController::class, 'exportTickets'])->name('export.tickets');
+    Route::get('/export/services/{format}', [ExportController::class, 'exportServices'])->name('export.services');
+    Route::get('/export/technicians/{format}', [ExportController::class, 'exportTechnicians'])->name('export.technicians');
 
     // 2. Rute Portal Teknisi
     Route::get('/technician', [TicketController::class, 'technicianQueue'])->name('technician.index');
