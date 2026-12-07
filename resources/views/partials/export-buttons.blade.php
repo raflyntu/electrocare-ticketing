@@ -1,7 +1,4 @@
 <div class="d-flex flex-wrap gap-2">
-    <a href="{{ route($routePrefix, 'xlsx') }}" class="btn btn-sm btn-outline-success rounded-3 fw-semibold">
-        <i class="bi bi-file-earmark-excel me-1"></i> Excel (.xlsx)
-    </a>
     <a href="{{ route($routePrefix, 'xls') }}" class="btn btn-sm btn-outline-success rounded-3 fw-semibold">
         <i class="bi bi-file-earmark-spreadsheet me-1"></i> Excel 97-2003 (.xls)
     </a>
